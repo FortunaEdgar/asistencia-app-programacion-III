@@ -28,10 +28,8 @@ namespace AsistenciaApp.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<string>("CodigoEmpleado")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+                    b.Property<Guid>("EmpleadoId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Estado")
                         .IsRequired()
@@ -47,18 +45,13 @@ namespace AsistenciaApp.Migrations
                     b.Property<TimeOnly?>("HoraSalida")
                         .HasColumnType("time without time zone");
 
-                    b.Property<string>("NombreEmpleado")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
                     b.Property<string>("Observacion")
                         .HasMaxLength(250)
                         .HasColumnType("character varying(250)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CodigoEmpleado", "Fecha")
+                    b.HasIndex("EmpleadoId", "Fecha")
                         .IsUnique();
 
                     b.ToTable("Asistencias");
@@ -67,23 +60,89 @@ namespace AsistenciaApp.Migrations
                         new
                         {
                             Id = new Guid("8f1c2b7a-3d4e-4f5a-9b6c-1a2b3c4d5e01"),
-                            CodigoEmpleado = "EMP-001",
+                            EmpleadoId = new Guid("3b9d6c1e-7a2f-4e8b-9c5d-2f1a0e4b6c01"),
                             Estado = "Presente",
                             Fecha = new DateOnly(2026, 10, 19),
                             HoraEntrada = new TimeOnly(7, 55, 0),
-                            HoraSalida = new TimeOnly(17, 0, 0),
-                            NombreEmpleado = "Ana Martinez"
+                            HoraSalida = new TimeOnly(17, 0, 0)
                         },
                         new
                         {
                             Id = new Guid("8f1c2b7a-3d4e-4f5a-9b6c-1a2b3c4d5e02"),
-                            CodigoEmpleado = "EMP-002",
+                            EmpleadoId = new Guid("3b9d6c1e-7a2f-4e8b-9c5d-2f1a0e4b6c02"),
                             Estado = "Tardanza",
                             Fecha = new DateOnly(2026, 10, 19),
                             HoraEntrada = new TimeOnly(8, 25, 0),
-                            NombreEmpleado = "Luis Perez",
                             Observacion = "Problemas de transporte"
                         });
+                });
+
+            modelBuilder.Entity("AsistenciaApp.Modules.Empleados.Entities.Empleado", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Apellido")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Cargo")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique();
+
+                    b.ToTable("Empleados");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("3b9d6c1e-7a2f-4e8b-9c5d-2f1a0e4b6c01"),
+                            Apellido = "Martinez",
+                            Cargo = "Analista de Recursos Humanos",
+                            Codigo = "EMP-001",
+                            Nombre = "Ana"
+                        },
+                        new
+                        {
+                            Id = new Guid("3b9d6c1e-7a2f-4e8b-9c5d-2f1a0e4b6c02"),
+                            Apellido = "Perez",
+                            Cargo = "Tecnico de Soporte",
+                            Codigo = "EMP-002",
+                            Nombre = "Luis"
+                        });
+                });
+
+            modelBuilder.Entity("AsistenciaApp.Modules.Asistencias.Entities.Asistencia", b =>
+                {
+                    b.HasOne("AsistenciaApp.Modules.Empleados.Entities.Empleado", "Empleado")
+                        .WithMany("Asistencias")
+                        .HasForeignKey("EmpleadoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Empleado");
+                });
+
+            modelBuilder.Entity("AsistenciaApp.Modules.Empleados.Entities.Empleado", b =>
+                {
+                    b.Navigation("Asistencias");
                 });
 #pragma warning restore 612, 618
         }
