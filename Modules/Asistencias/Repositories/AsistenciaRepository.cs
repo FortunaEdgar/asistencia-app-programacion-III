@@ -1,5 +1,6 @@
 using AsistenciaApp.Data;
 using AsistenciaApp.Modules.Asistencias.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace AsistenciaApp.Modules.Asistencias.Repositories;
 
@@ -10,22 +11,29 @@ public class AsistenciaRepository(AppDbContext dbContext)
     public List<Asistencia> FindAll()
     {
         return _dbContext.Asistencias
+            .AsNoTracking()
+            .Include(a => a.Empleado)
             .OrderByDescending(a => a.Fecha)
-            .ThenBy(a => a.CodigoEmpleado)
+            .ThenBy(a => a.Empleado.Codigo)
             .ToList();
     }
 
     public Asistencia? FindOne(Guid id)
     {
-        return _dbContext.Asistencias.FirstOrDefault(a => a.Id == id);
+        return _dbContext.Asistencias
+            .Include(a => a.Empleado)
+            .FirstOrDefault(a => a.Id == id);
     }
 
-    public bool ExisteRegistro(string codigoEmpleado, DateOnly fecha, Guid? excluirId = null)
+    public bool ExisteEmpleado(Guid empleadoId)
     {
-        var codigo = codigoEmpleado.Trim().ToUpper();
+        return _dbContext.Empleados.Any(e => e.Id == empleadoId);
+    }
 
+    public bool ExisteRegistro(Guid empleadoId, DateOnly fecha, Guid? excluirId = null)
+    {
         return _dbContext.Asistencias.Any(a =>
-            a.CodigoEmpleado.ToUpper() == codigo &&
+            a.EmpleadoId == empleadoId &&
             a.Fecha == fecha &&
             a.Id != excluirId);
     }
@@ -38,7 +46,6 @@ public class AsistenciaRepository(AppDbContext dbContext)
 
     public void Update(Asistencia asistencia)
     {
-        // La entidad viene de FindOne, por lo que EF ya la está rastreando
         _dbContext.SaveChanges();
     }
 

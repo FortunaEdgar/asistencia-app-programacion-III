@@ -1,10 +1,15 @@
-﻿namespace AsistenciaApp.Modules.Asistencias.Entities;
+﻿using AsistenciaApp.Modules.Empleados.Entities;
+
+namespace AsistenciaApp.Modules.Asistencias.Entities;
 
 public class Asistencia
 {
     public Guid Id { get; set; } = Guid.NewGuid();
-    public required string CodigoEmpleado { get; set; }
-    public required string NombreEmpleado { get; set; }
+
+    public Guid EmpleadoId { get; set; }
+
+    public Empleado Empleado { get; set; } = null!;
+
     public DateOnly Fecha { get; set; }
     public TimeOnly HoraEntrada { get; set; }
     public TimeOnly? HoraSalida { get; set; }

@@ -11,27 +11,29 @@ public class AsistenciaService(AsistenciaRepository asistenciaRepository)
 
     private readonly AsistenciaRepository _asistenciaRepository = asistenciaRepository;
 
-    public List<Asistencia> FindAll()
+    public List<AsistenciaResponseDto> FindAll()
     {
-        return _asistenciaRepository.FindAll();
+        return _asistenciaRepository.FindAll().Select(AsistenciaResponseDto.Desde).ToList();
     }
 
-    public Asistencia? FindOne(Guid id)
+    public AsistenciaResponseDto? FindOne(Guid id)
     {
-        return _asistenciaRepository.FindOne(id);
+        var asistencia = _asistenciaRepository.FindOne(id);
+        return asistencia is null ? null : AsistenciaResponseDto.Desde(asistencia);
     }
 
-    public bool ExisteRegistro(string codigoEmpleado, DateOnly fecha, Guid? excluirId = null)
+    public bool ExisteEmpleado(Guid empleadoId) => _asistenciaRepository.ExisteEmpleado(empleadoId);
+
+    public bool ExisteRegistro(Guid empleadoId, DateOnly fecha, Guid? excluirId = null)
     {
-        return _asistenciaRepository.ExisteRegistro(codigoEmpleado, fecha, excluirId);
+        return _asistenciaRepository.ExisteRegistro(empleadoId, fecha, excluirId);
     }
 
-    public Asistencia Create(CrearAsistenciaDto dto)
+    public AsistenciaResponseDto Create(CrearAsistenciaDto dto)
     {
         var asistencia = new Asistencia
         {
-            CodigoEmpleado = dto.CodigoEmpleado.Trim(),
-            NombreEmpleado = dto.NombreEmpleado.Trim(),
+            EmpleadoId = dto.EmpleadoId!.Value,
             Fecha = dto.Fecha!.Value,
             HoraEntrada = dto.HoraEntrada!.Value,
             HoraSalida = dto.HoraSalida,
@@ -40,16 +42,16 @@ public class AsistenciaService(AsistenciaRepository asistenciaRepository)
         };
 
         _asistenciaRepository.Create(asistencia);
-        return asistencia;
+
+        return FindOne(asistencia.Id)!;
     }
 
-    public Asistencia? Update(Guid id, ActualizarAsistenciaDto dto)
+    public AsistenciaResponseDto? Update(Guid id, ActualizarAsistenciaDto dto)
     {
-        var asistencia = FindOne(id);
+        var asistencia = _asistenciaRepository.FindOne(id);
         if (asistencia is null) return null;
 
-        if (dto.CodigoEmpleado is not null) asistencia.CodigoEmpleado = dto.CodigoEmpleado.Trim();
-        if (dto.NombreEmpleado is not null) asistencia.NombreEmpleado = dto.NombreEmpleado.Trim();
+        if (dto.EmpleadoId is not null) asistencia.EmpleadoId = dto.EmpleadoId.Value;
         if (dto.Fecha is not null) asistencia.Fecha = dto.Fecha.Value;
         if (dto.HoraSalida is not null) asistencia.HoraSalida = dto.HoraSalida;
         if (dto.Observacion is not null) asistencia.Observacion = dto.Observacion.Trim();
@@ -60,16 +62,16 @@ public class AsistenciaService(AsistenciaRepository asistenciaRepository)
         }
 
         _asistenciaRepository.Update(asistencia);
-        return asistencia;
+        return FindOne(id);
     }
 
-    public Asistencia? Remove(Guid id)
+    public bool Remove(Guid id)
     {
-        var asistencia = FindOne(id);
-        if (asistencia is null) return null;
+        var asistencia = _asistenciaRepository.FindOne(id);
+        if (asistencia is null) return false;
 
         _asistenciaRepository.Remove(asistencia);
-        return asistencia;
+        return true;
     }
 
     private static string CalcularEstado(TimeOnly horaEntrada)

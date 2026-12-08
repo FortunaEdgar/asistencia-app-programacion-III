@@ -1,5 +1,6 @@
 using AsistenciaApp.Data;
 using AsistenciaApp.Modules.Asistencias;
+using AsistenciaApp.Modules.Empleados;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +11,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 });
 
 builder.Services.AddControllers();
+builder.Services.AddEmpleadosModule();
 builder.Services.AddAsistenciasModule();
 
 var app = builder.Build();
